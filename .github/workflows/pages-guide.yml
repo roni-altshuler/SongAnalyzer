@@ -1,0 +1,134 @@
+name: Publish the static listening guide
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Reviewed full commit SHA at the tip of protected main
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: songanalyzer-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Require an explicit first dispatch of the reviewed main revision
+        env:
+          APPROVED: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = roni-altshuler/SongAnalyzer
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_REF_PROTECTED" = true
+          test "$APPROVED" = "$GITHUB_SHA"
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: /pages-guide/
+          sparse-checkout-cone-mode: false
+          lfs: false
+          submodules: false
+
+      - name: Verify the guide tree and archive exactly five regular files
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:pages-guide)" = dcd5f2c7711f9638f4446d8e453532eb47ea0d20
+          cd pages-guide
+          files=(.nojekyll 404.html guide.css icon.svg index.html)
+          for file in "${files[@]}"; do
+            test -f "$file"
+            test ! -L "$file"
+          done
+          tar --format=ustar --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 \
+            -cf "$RUNNER_TEMP/artifact.tar" "${files[@]}"
+          cd "$RUNNER_TEMP"
+          echo 'ede9226e7a8bccf7cfe4c94d46785bdd91a0d96bc55bed22ba19b0041b91da9b  artifact.tar' | sha256sum --check -
+
+      - id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish:
+    needs: package
+    if: github.ref_protected && github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      # Use GitHub's Pages REST API. No checkout or third-party action receives publish permissions.
+      - name: Check the current source and project path, then publish the verified artifact once
+        env:
+          TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.package.outputs.artifact }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {setTimeout as wait} from 'node:timers/promises';
+          const env = process.env;
+          const root = 'https://api.github.com/repos/roni-altshuler/SongAnalyzer';
+          const site = 'https://roni-altshuler.github.io/SongAnalyzer/';
+          async function request(url, token, payload) {
+            if (!token) throw new Error('Missing workflow authorization');
+            const res = await fetch(url, {
+              method: payload ? 'POST' : 'GET',
+              headers: {Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
+              body: payload && JSON.stringify(payload),
+              redirect: 'error', signal: AbortSignal.timeout(20000)
+            });
+            if (!res.ok) throw new Error('GitHub returned HTTP ' + res.status);
+            return res.json();
+          }
+          const api = (path, body) => request(root + path, env.TOKEN, body);
+          const id = Number(env.ARTIFACT);
+          if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid artifact ID');
+          const config = await api('/pages');
+          if (config.build_type !== 'workflow' || config.cname || config.html_url !== site)
+            throw new Error('Verify the Pages source and project URL before release');
+          const branch = await api('/branches/main');
+          if (!branch.protected || branch.commit.sha !== env.GITHUB_SHA)
+            throw new Error('The reviewed protected main revision is no longer current');
+          const oidc = await request(env.ACTIONS_ID_TOKEN_REQUEST_URL, env.ACTIONS_ID_TOKEN_REQUEST_TOKEN);
+          if (!oidc.value) throw new Error('No GitHub OIDC token');
+          // Never retry an ambiguous write. Inspect Pages history before another dispatch.
+          const release = await api('/pages/deployments', {
+            artifact_id: id, pages_build_version: env.GITHUB_SHA, oidc_token: oidc.value
+          });
+          const key = release.id ?? release.status_url?.split('/').pop() ?? '';
+          if (!/^[a-zA-Z0-9_-]+$/.test(key)) throw new Error('Check Pages history for deployment status');
+          for (let i = 0; i < 30; i++) {
+            const {status} = await api('/pages/deployments/' + key);
+            if (status === 'succeed') {
+              console.log('Published static guide at ' + site);
+              process.exit(0);
+            }
+            if (['failed', 'cancelled', 'canceled', 'deployment_failed', 'deployment_cancelled',
+                 'deployment_content_failed', 'deployment_incompatible_artifact', 'deployment_lost'].includes(status))
+              throw new Error('Pages deployment did not succeed');
+            await wait(10000);
+          }
+          throw new Error('Status unknown. Inspect Pages history before any new dispatch.');
+          NODE

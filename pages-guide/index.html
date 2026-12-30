@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'none'; object-src 'none'; img-src 'self'; style-src 'self'">
+  <title>SongAnalyzer · A guide to sound and lyrics</title>
+  <meta name="description" content="A static guide to how SongAnalyzer interprets recordings and lyrics. Analysis and sign-in are unavailable here.">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to guide</a>
+  <header>
+    <div class="brand"><img width="38" height="38" src="./icon.svg" alt="">SongAnalyzer</div>
+    <nav aria-label="Guide">
+      <a href="#methods">Methods</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/roni-altshuler/SongAnalyzer" rel="noreferrer">GitHub <span class="external" aria-hidden="true">→</span></a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="intro">
+      <section aria-labelledby="title">
+        <p class="label">Listening guide</p>
+        <h1 id="title">Sound <em>&amp; words</em></h1>
+        <p class="lead">How SongAnalyzer compares the mood of a recording with the mood of its lyrics.</p>
+      </section>
+      <aside aria-labelledby="status">
+        <p class="label"><span class="pause" aria-hidden="true"></span>Static edition</p>
+        <h2 id="status">Analysis and sign-in are unavailable here.</h2>
+        <p>This page cannot accept audio or lyrics. Recognition, search, saved history, Mood Atlas and sharing are also unavailable.</p>
+      </aside>
+    </div>
+    <section class="part" id="methods" aria-labelledby="methods-title" tabindex="-1">
+      <h2 id="methods-title">How it works</h2>
+      <div class="topics">
+        <details open>
+          <summary><span aria-hidden="true">01</span> What does a waveform show?</summary>
+          <p>A waveform shows how a signal changes over time. In the full app, you can select a passage and inspect two measurements.</p>
+          <dl>
+            <div><dt>Peak</dt><dd>The largest absolute sample in the passage.</dd></div>
+            <div><dt>RMS</dt><dd>The root mean square, a measure of the signal’s overall level.</dd></div>
+          </dl>
+          <p>Both use dBFS, a scale relative to digital full scale. Neither directly measures how loud the passage sounds. A listening window can start or end mid-verse.</p>
+        </details>
+        <details>
+          <summary><span aria-hidden="true">02</span> How is mood estimated?</summary>
+          <p>The full app uses keyword rules to find themes in supplied lyrics. An optional language model can estimate emotion. Its confidence score has no validated probability interpretation.</p>
+          <p>For recordings, the app estimates tempo, key and mood across the clip. Selecting a short passage changes the level readings while the clip’s mood estimate stays the same.</p>
+        </details>
+        <details>
+          <summary><span aria-hidden="true">03</span> What does a close match mean?</summary>
+          <p>The app places each estimate on two axes. Valence runs from negative to positive. Arousal runs from calm to energetic. Nearby points suggest similar estimated moods.</p>
+          <p>Missing coordinates leave the comparison unavailable. Proximity cannot confirm song identity, establish the artist’s intent or predict chart success.</p>
+        </details>
+      </div>
+    </section>
+    <section class="part" id="privacy" aria-labelledby="privacy-title" tabindex="-1">
+      <h2 id="privacy-title">Privacy &amp; links</h2>
+      <div class="notice">
+        <p>Only use material you own or have permission to analyze. This guide has no upload, microphone or text input. It runs without scripts or analytics. The host may log normal page requests.</p>
+        <p><strong>Previously shared a reading?</strong> This guide cannot open or unshare it. An unavailable link does not mean a reading was deleted or made private. Keep private links and account details out of public issues.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>SongAnalyzer · Roni Altshuler</span>
+    <a href="https://github.com/roni-altshuler/SongAnalyzer/blob/11e9ad268862da8d7b8ac8b9d60be360a1a3a644/README.md" rel="noreferrer">Source notes <span class="external" aria-hidden="true">→</span></a>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+</body>
+</html>
