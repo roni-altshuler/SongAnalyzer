@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD:pages-guide)" = dcd5f2c7711f9638f4446d8e453532eb47ea0d20
+          test "$(git rev-parse HEAD:pages-guide)" = 34f9a3ae62626845e254f874e5ed8b33dc87e476
           cd pages-guide
           files=(.nojekyll 404.html guide.css icon.svg index.html)
           for file in "${files[@]}"; do
@@ -58,7 +58,7 @@ jobs:
           tar --format=ustar --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=0644 \
             -cf "$RUNNER_TEMP/artifact.tar" "${files[@]}"
           cd "$RUNNER_TEMP"
-          echo 'ede9226e7a8bccf7cfe4c94d46785bdd91a0d96bc55bed22ba19b0041b91da9b  artifact.tar' | sha256sum --check -
+          echo '2318c9c6a94dffc7dde580a9dbd06221061567fd4c6a27b2f634847f4c77571d  artifact.tar' | sha256sum --check -
 
       - id: upload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
