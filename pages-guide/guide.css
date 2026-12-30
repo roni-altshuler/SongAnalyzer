@@ -1,0 +1,95 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: light dark;
+  --paper: #faf7f0;
+  --ink: #242331;
+  --body: #4a4653;
+  --line: #d5cfc6;
+  --violet: #5d419e;
+  --panel: #ede7fa;
+  --rule: #a397b6;
+  font: 100%/1.55 system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #191721;
+    --ink: #faf7f0;
+    --body: #d2cedb;
+    --line: #44404e;
+    --violet: #c7b0ff;
+    --panel: #30283f;
+    --rule: #786e86;
+  }
+}
+body { margin: auto; width: min(90%, 68rem); overflow-wrap: anywhere }
+p, h1, h2, dl, dd { margin: 0 }
+p, dd, footer { color: var(--body) }
+p + p, dl + p { margin-top: .85rem }
+strong { color: var(--ink) }
+a { color: var(--violet); text-underline-offset: .24em; display: inline-flex; align-items: center; gap: .27em; min-height: 44px }
+.external { display: inline-block; transform: rotate(-45deg) }
+a:hover, summary:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .24em }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px }
+main:focus, section:focus { outline: none }
+.skip { position: fixed; left: 1rem; top: -8rem; background: var(--paper); padding: .5rem 1rem }
+.skip:focus { top: 1rem }
+header, nav, .brand, footer { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap }
+header { justify-content: space-between; border-bottom: 1px solid var(--line); padding: 1.1rem 0 }
+.brand { gap: .7rem; font-size: 1.2rem; font-weight: 730; letter-spacing: -.04em }
+nav, footer { font-size: .92rem; font-weight: 550 }
+nav a { color: var(--ink); text-decoration: none }
+nav a:last-child { color: var(--violet) }
+.intro, .part { display: grid; align-items: start; gap: clamp(2rem,5vw,5rem) }
+.intro { grid-template-columns: 1.35fr 1fr; padding: clamp(2rem,5vw,4rem) 0; align-items: center }
+.label, summary span { color: var(--violet); font: 650 .8rem/1.35 ui-monospace, monospace }
+.label { text-transform: uppercase; letter-spacing: .11em; display: flex; gap: .6rem; align-items: center }
+h1, .part h2 { font: 400 clamp(2.9rem,6.1vw,5.2rem)/1.04 Georgia, serif; letter-spacing: -.055em }
+h1 { margin: .85rem 0 1rem }
+em { color: var(--violet) }
+.lead { max-width: 29em; font-size: clamp(1.05rem,1.6vw,1.22rem) }
+aside { background: var(--panel); border-radius: 1rem; padding: clamp(1.25rem,2.45vw,2rem) }
+.pause { width: .71rem; height: .86rem; border-inline: 4px solid currentColor }
+aside h2 { font-size: 1.3rem; line-height: 1.28; letter-spacing: -.02em; margin: .8rem 0 .5rem }
+.part { border-top: 1px solid var(--line); grid-template-columns: 1fr 2.5fr; padding: 2rem 0; scroll-margin: 1rem }
+.part h2 { font-size: clamp(2rem,3.2vw,2.6rem) }
+details + details { border-top: 1px solid var(--line) }
+summary { cursor: pointer; display: grid; grid-template-columns: auto 1fr 1.3rem; align-items: center; gap: .95rem; min-height: 52px; padding: 1.2rem 0; font-size: 1.15rem; line-height: 1.35; font-weight: 640; letter-spacing: -.02em; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: ""; justify-self: center; border: solid var(--violet); border-width: 0 2px 2px 0; width: .52rem; height: .52rem; transform: rotate(45deg) }
+details[open] summary::after { transform: rotate(225deg) }
+details[open] { padding-bottom: 1.25rem }
+details:first-child summary { padding-top: .25rem }
+details:last-child:not([open]) summary { padding-bottom: .25rem }
+details p, dl { margin-left: 1.95rem }
+dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-block: 1.15rem }
+dl div { padding-left: .9rem; border-left: 2px solid var(--rule) }
+dt { color: var(--violet); font-weight: 700 }
+.notice { padding-top: .35rem }
+footer { border-top: 1px solid var(--line); padding: 1rem 0 2rem }
+footer > span { margin-right: auto }
+.missing { margin: 12vh auto; max-width: 38rem }
+.missing .label { margin-top: 3rem }
+.missing h1 { font-size: clamp(2.6rem,6vw,4.2rem) }
+.missing a { margin-top: 1.4rem; font-weight: 650 }
+@media (max-width: 48rem) {
+  .intro, .part { grid-template-columns: 1fr; gap: 1.35rem }
+  .intro { padding: 1.8rem 0 }
+  .part { padding: 1.65rem 0 }
+  header { gap: .35rem; padding: 1rem 0 .5rem }
+  nav { gap: 1.1rem }
+  summary { font-size: 1.04rem; gap: .65rem }
+  details p, dl { margin-left: 0 }
+  footer { gap: .25rem 1.3rem }
+  footer > span { width: 100% }
+}
+@media (max-width: 32rem) {
+  nav { width: 100%; justify-content: space-between; gap: .5rem }
+  h1 { font-size: clamp(2.45rem,11vw,3.3rem) }
+  dl { grid-template-columns: 1fr }
+}
+@media (forced-colors: active) {
+  aside { border: 1px solid CanvasText }
+  summary::after { border-color: ButtonText }
+}
